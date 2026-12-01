@@ -230,3 +230,6 @@ obj/
 .history
 .ionide
 
+
+# CI: shared scripts checked out by the reusable workflows
+.ci-shared/

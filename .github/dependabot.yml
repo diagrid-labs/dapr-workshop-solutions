@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    # The .NET solution has six projects, so it doesn't use central package management and
+    # every project folder is listed. There is no Aspire AppHost. The Python solutions are
+    # deliberately not covered.
+    directories:
+      - "/solutions/dotnet/PizzaWorkflow"
+      - "/solutions/dotnet/PizzaOrder"
+      - "/solutions/dotnet/PizzaStorefront"
+      - "/solutions/dotnet/PizzaKitchen"
+      - "/solutions/dotnet/PizzaDelivery"
+      - "/solutions/dotnet/DaprWorkshop.Tests"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "Dapr.*"
+    ignore:
+      # The projects target net10.0. The next majors of these packages need net11.0, so they
+      # stay on 10.x until the repo moves to .NET 11.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      # Swashbuckle 11 needs Microsoft.OpenApi 3.x, which conflicts with the 2.x that
+      # Microsoft.AspNetCore.OpenApi 10.x needs. It stays on 10.x with the .NET 10 packages.
+      - dependency-name: "Swashbuckle.AspNetCore"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
