@@ -1,4 +1,4 @@
-using Dapr.Client;
+using Dapr.Workflow;
 using Microsoft.AspNetCore.Mvc;
 using PizzaWorkflow.Models;
 using PizzaWorkflow.Workflows;
@@ -9,12 +9,12 @@ namespace PizzaWorkflow.Controllers;
 [Route("[controller]")]
 public class WorkflowController : ControllerBase
 {
-    private readonly DaprClient _daprClient;
+    private readonly DaprWorkflowClient _workflowClient;
     private readonly ILogger<WorkflowController> _logger;
 
-    public WorkflowController(DaprClient daprClient, ILogger<WorkflowController> logger)
+    public WorkflowController(DaprWorkflowClient workflowClient, ILogger<WorkflowController> logger)
     {
-        _daprClient = daprClient;
+        _workflowClient = workflowClient;
         _logger = logger;
     }
 
@@ -28,11 +28,10 @@ public class WorkflowController : ControllerBase
             _logger.LogInformation("Starting workflow for order {OrderId}", order.OrderId);
             
             // Start workflow
-            await _daprClient.StartWorkflowAsync(
-                workflowComponent: "dapr",
-                workflowName: nameof(PizzaOrderingWorkflow),
-                input: order,
-                instanceId: instanceId);
+            await _workflowClient.ScheduleNewWorkflowAsync(
+                name: nameof(PizzaOrderingWorkflow),
+                instanceId: instanceId,
+                input: order);
 
             _logger.LogInformation("Workflow started successfully for order {OrderId}", order.OrderId);
 
@@ -61,11 +60,10 @@ public class WorkflowController : ControllerBase
                 validation.OrderId, validation.Approved);
 
             // Send external event to workflow
-            await _daprClient.RaiseWorkflowEventAsync(
+            await _workflowClient.RaiseEventAsync(
                 instanceId: instanceId,
-                workflowComponent: "dapr",
                 eventName: "ValidationComplete",
-                eventData: validation);
+                eventPayload: validation);
 
             _logger.LogInformation("Validation event raised successfully for order {OrderId}", 
                 validation.OrderId);
@@ -93,9 +91,8 @@ public class WorkflowController : ControllerBase
             _logger.LogInformation("Getting workflow status for order {OrderId}", request.OrderId);
 
             // Get workflow status
-            var status = await _daprClient.GetWorkflowAsync(
-                instanceId: instanceId,
-                workflowComponent: "dapr");
+            var status = await _workflowClient.GetWorkflowStateAsync(
+                instanceId: instanceId);
 
             _logger.LogInformation("Workflow status retrieved successfully for order {OrderId}", request.OrderId);
 
@@ -122,9 +119,8 @@ public class WorkflowController : ControllerBase
             _logger.LogInformation("Pausing workflow for order {OrderId}", request.OrderId);
 
             // Pause workflow
-            await _daprClient.PauseWorkflowAsync(
-                instanceId: instanceId,
-                workflowComponent: "dapr");
+            await _workflowClient.SuspendWorkflowAsync(
+                instanceId: instanceId);
 
             _logger.LogInformation("Workflow paused successfully for order {OrderId}", request.OrderId);
 
@@ -151,9 +147,8 @@ public class WorkflowController : ControllerBase
             _logger.LogInformation("Resuming workflow for order {OrderId}", request.OrderId);
 
             // Resume workflow
-            await _daprClient.ResumeWorkflowAsync(
-                instanceId: instanceId,
-                workflowComponent: "dapr");
+            await _workflowClient.ResumeWorkflowAsync(
+                instanceId: instanceId);
 
             _logger.LogInformation("Workflow resumed successfully for order {OrderId}", request.OrderId);
 
@@ -180,9 +175,8 @@ public class WorkflowController : ControllerBase
             _logger.LogInformation("Cancelling workflow for order {OrderId}", request.OrderId);
 
             // Cancel workflow
-            await _daprClient.TerminateWorkflowAsync(
-                instanceId: instanceId,
-                workflowComponent: "dapr");
+            await _workflowClient.TerminateWorkflowAsync(
+                instanceId: instanceId);
 
             _logger.LogInformation("Workflow cancelled successfully for order {OrderId}", request.OrderId);
 
