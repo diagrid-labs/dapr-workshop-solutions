@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PizzaWorkflow\PizzaWorkflow.csproj" />
+    <ProjectReference Include="..\PizzaOrder\PizzaOrder.csproj" />
+    <ProjectReference Include="..\PizzaStorefront\PizzaStorefront.csproj" />
+    <ProjectReference Include="..\PizzaKitchen\PizzaKitchen.csproj" />
+    <ProjectReference Include="..\PizzaDelivery\PizzaDelivery.csproj" />
+  </ItemGroup>
+
+</Project>
