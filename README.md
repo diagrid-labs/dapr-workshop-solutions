@@ -52,6 +52,8 @@ The .NET solution has unit tests for the workflow, its activities and the pizza 
 dotnet test --project solutions/dotnet/DaprWorkshop.Tests/DaprWorkshop.Tests.csproj
 ```
 
+To inspect your running apps and workflows, use the [Dapr Dev Dashboard](https://github.com/diagrid-labs/dapr-workshop/blob/main/docs/challenge-1/dotnet.md#run-the-application).
+
 ## Project structure
 
 - `solutions/dotnet/` — Completed .NET solutions: `PizzaStorefront`, `PizzaOrder`, `PizzaKitchen`, `PizzaDelivery`, `PizzaWorkflow`, plus the `DaprWorkshop.Tests` unit test project, the `DaprWorkshop.sln`, `dapr.yaml`, `Endpoints.http`, and shared `resources/`.
